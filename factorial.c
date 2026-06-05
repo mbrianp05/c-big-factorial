@@ -38,26 +38,19 @@ void freeNumber(largeNumber* number) {
 }
 
 void printResult(largeNumber number) {
-    bool foundnonzero = false;
     unsigned writtenBytes = 0;
-    char output[number.size];
+    // +1 por el caracter de terminación
+    char output[number.size + 1];
 
-    memset(output, 0, number.size);
+    memset(output, 0, number.size + 1);
 
     // Pasar todos los digitos a su representación ASCII
     // para hacer un solo printf
     for (size_t i = 0; i < number.size; i++) {
         char current = number.digits[i];
-
-        if (current != 0 && !foundnonzero) {
-            foundnonzero = true;
-        }
-
-        if (foundnonzero) {
-            output[writtenBytes] = current + '0';
-            writtenBytes++;
-        }
+        output[writtenBytes++] = current + '0';
     }
+
 
     printf("%s", output);
 }
@@ -85,6 +78,30 @@ size_t calcPesimisticFactorialSize(unsigned n) {
     return size;
 }
 
+void resizeResult(largeNumber* number) {
+    size_t start = 0;
+    bool foundnonzero = false;
+
+    for (size_t i = 0; i < number->size; i++) {
+        char current = number->digits[i];
+
+        if (current != 0 && !foundnonzero) {
+            foundnonzero = true;
+        }
+
+        if (foundnonzero) {
+            start = i;
+            break;
+        }
+    }
+
+    size_t newlen = number->size - start;
+    memcpy(number->digits, number->digits + start, newlen);
+    number->digits = realloc(number->digits, sizeof(char[newlen]));
+
+    number->size = newlen;
+}
+
 largeNumber factorial(unsigned n) {
     size_t size = calcPesimisticFactorialSize(n);
     char* buffer = malloc(sizeof(char[size]));
@@ -105,6 +122,8 @@ largeNumber factorial(unsigned n) {
     for (size_t i = 2; i <= n; i++) {
         largeNumberTimesInt(number, i);
     }
+
+    resizeResult(&number);
 
     return number;
 }
