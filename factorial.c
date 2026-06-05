@@ -112,6 +112,7 @@ largeNumber factorial(unsigned n) {
 int main() {
     largeNumber number = factorial(1000);
     printResult(number);
+    freeNumber(&number);
 
     return 0;
 }
