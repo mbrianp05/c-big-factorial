@@ -3,6 +3,9 @@
 #include <mem.h>
 #include <stdbool.h>
 #include <assert.h>
+#include <unistd.h>
+
+#include <time.h>
 
 typedef struct largeNumber largeNumber;
 struct largeNumber {
@@ -21,7 +24,7 @@ void largeNumberTimesInt(largeNumber number, int factor) {
         unsigned sum = product + carry;
         unsigned unit = sum % 10;
 
-        carry = sum / 10;
+        carry = sum / 10; 
         number.digits[i] = unit;
 
         upperindex--;
@@ -37,22 +40,27 @@ void freeNumber(largeNumber* number) {
     }
 }
 
+void writeByte(char c, char* buffer, unsigned *pos) {
+    buffer[(*pos)++] = c + '0';
+}
+
 void printResult(largeNumber number) {
-    unsigned writtenBytes = 0;
-    // +1 por el caracter de terminación
-    char output[number.size + 1];
+    unsigned pos = 0;
+    char buffer[4000];
 
-    memset(output, 0, number.size + 1);
-
-    // Pasar todos los digitos a su representación ASCII
-    // para hacer un solo printf
     for (size_t i = 0; i < number.size; i++) {
         char current = number.digits[i];
-        output[writtenBytes++] = current + '0';
+        writeByte(current, buffer, &pos);
+
+        if (pos > 3500) {
+            write(STDOUT_FILENO, buffer, pos);
+            pos = 0;
+        }
     }
 
-
-    printf("%s", output);
+    if (pos > 0) {
+        write(STDOUT_FILENO, buffer, pos);
+    }
 }
 
 size_t count(unsigned n) {
@@ -129,7 +137,18 @@ largeNumber factorial(unsigned n) {
 }
 
 int main() {
-    largeNumber number = factorial(1000);
+    clock_t start, end;
+    double cpu_time_ms;
+
+    start = clock();
+
+    largeNumber number = factorial(10000);
+    
+    end = clock();
+    cpu_time_ms = ((double)(end - start)) * 1000 / CLOCKS_PER_SEC;
+
+    printf("Tiempo de ejecucion: %.5f ms\n", cpu_time_ms);
+
     printResult(number);
     freeNumber(&number);
 
