@@ -141,12 +141,12 @@ int main() {
 
     start = clock();
 
-    largeNumber number = factorial(10000);
+    largeNumber number = factorial(1000);
     
     end = clock();
     cpu_time_ms = ((double)(end - start)) * 1000 / CLOCKS_PER_SEC;
 
-    printf("Tiempo de ejecucion: %.5f ms\n", cpu_time_ms);
+    printf("Tiempo de ejecucion: %.2f ms\n", cpu_time_ms);
 
     printResult(number);
     freeNumber(&number);
