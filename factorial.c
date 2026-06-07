@@ -4,7 +4,6 @@
 #include <stdbool.h>
 #include <assert.h>
 #include <unistd.h>
-
 #include <time.h>
 
 typedef struct largeNumber largeNumber;
